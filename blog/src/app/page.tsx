@@ -11,10 +11,13 @@ import { HardLineBand } from "@/components/HardLineBand";
 import { plainDashes, formatDate, tagLabel } from "@/lib/display";
 import { hardLine } from "@/lib/hard-line";
 import { getTape } from "@/lib/tape";
+import { LISTS_TAG, tagPage } from "@/lib/page-cache";
 import { SITE_URL, SITE_NAME, SITE_DESCRIPTION } from "@/lib/site";
 import { TWS_ORGANIZATION } from "@/lib/family";
 
-export const revalidate = 60;
+// A publish refreshes this at once (see lib/page-cache.ts). The time limit is
+// only a safety net, and each expiry can wake the database.
+export const revalidate = 86400;
 
 /** The list breaks twice, with this many rows between breaks. */
 const BAND_SPACING = 7;
@@ -22,6 +25,7 @@ const BAND_COUNT = 2;
 const TOPICS = ["bitcoin", "risk-management", "order-flow", "price-action", "trading-psychology"];
 
 export default async function HomePage() {
+  await tagPage(LISTS_TAG);
   const posts = await getRecentPosts(50);
 
   const baseUrl = SITE_URL;

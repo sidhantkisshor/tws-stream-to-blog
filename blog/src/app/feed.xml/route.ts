@@ -1,7 +1,10 @@
 import { prisma } from "@/lib/prisma";
+import { LISTS_TAG, tagPage } from "@/lib/page-cache";
 import { SITE_URL, SITE_TITLE } from "@/lib/site";
 
-export const revalidate = 60;
+// A publish refreshes this at once (see lib/page-cache.ts). The time limit is
+// only a safety net, and each expiry can wake the database.
+export const revalidate = 86400;
 
 function escapeXml(s: string): string {
   return s
@@ -35,6 +38,7 @@ function imageMime(url: string): string {
 export async function GET() {
   const baseUrl = SITE_URL;
 
+  await tagPage(LISTS_TAG);
   const posts = await prisma.post.findMany({
     orderBy: { publishedAt: "desc" },
     take: 50,

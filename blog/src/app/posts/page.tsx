@@ -2,10 +2,13 @@ import { Shout } from "@/components/Shout";
 import { TelegramCTA } from "@/components/TelegramCTA";
 import { ArchiveList } from "@/components/ArchiveList";
 import { getRecentPosts } from "@/lib/posts";
+import { LISTS_TAG, tagPage } from "@/lib/page-cache";
 import { SITE_NAME, OG_IMAGE, SITE_OPEN_GRAPH } from "@/lib/site";
 import type { Metadata } from "next";
 
-export const revalidate = 60;
+// A publish refreshes this at once (see lib/page-cache.ts). The time limit is
+// only a safety net, and each expiry can wake the database.
+export const revalidate = 86400;
 
 export const metadata: Metadata = {
   title: "All Posts",
@@ -22,6 +25,7 @@ export const metadata: Metadata = {
 };
 
 export default async function ArchivePage() {
+  await tagPage(LISTS_TAG);
   const posts = await getRecentPosts(200);
 
   const serializedPosts = posts.map((p) => ({

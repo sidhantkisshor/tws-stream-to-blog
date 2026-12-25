@@ -6,18 +6,20 @@ import { TelegramCTA } from "@/components/TelegramCTA";
 import { getPostsByTag, getAllTags } from "@/lib/posts";
 import { notFound } from "next/navigation";
 import { tagSlug } from "@/lib/tags";
+import { tagPage, topicTag } from "@/lib/page-cache";
 import { SITE_URL, SITE_NAME, OG_IMAGE, SITE_OPEN_GRAPH } from "@/lib/site";
 import type { Metadata } from "next";
 
-export const revalidate = 60;
+// A publish refreshes this at once (see lib/page-cache.ts). The time limit is
+// only a safety net. It is a week, not a day, because there are well over a
+// hundred article and topic pages and each expiry can wake the database.
+export const revalidate = 604800;
 
 export async function generateStaticParams() {
-  try {
-    const tags = await getAllTags();
-    return tags.map((tag) => ({ tag }));
-  } catch {
-    return [];
-  }
+  // No catch: if the database refuses, the build must fail so the previous
+  // deployment, with all its pages, stays live.
+  const tags = await getAllTags();
+  return tags.map((tag) => ({ tag }));
 }
 
 export async function generateMetadata({
@@ -49,6 +51,7 @@ export default async function TagPage({
   const decoded = decodeURIComponent(rawTag);
   const tag = tagSlug(decoded);
   // Non-canonical spellings never reach here: src/proxy.ts 308s them first.
+  await tagPage(topicTag(tag));
   const posts = await getPostsByTag(tag);
 
   if (posts.length === 0) notFound();
