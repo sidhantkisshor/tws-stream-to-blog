@@ -26,7 +26,9 @@ export async function Footer() {
       {tags.length > 0 && (
         <nav aria-label="All topics" className="mb-8 flex flex-wrap gap-x-5 gap-y-1.5">
           {tags.map((tag) => (
-            <Link key={tag} href={`/tags/${tagSlug(tag)}`} className={SMALL}>
+            // No prefetch: the footer is on every page, so one visitor would
+            // otherwise load every topic page and could wake the database.
+            <Link key={tag} href={`/tags/${tagSlug(tag)}`} prefetch={false} className={SMALL}>
               {tagLabel(tag)}
             </Link>
           ))}

@@ -1,7 +1,9 @@
-import { NextRequest, NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
+import { NextRequest, NextResponse, after } from "next/server";
+import { revalidateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { SITE_URL, SITE_HOST } from "@/lib/site";
+import { getAdjacentPosts } from "@/lib/posts";
+import { affectedByPublish, warmPaths } from "@/lib/page-cache";
 
 function slugify(text: string): string {
   return text
@@ -82,6 +84,12 @@ export async function POST(request: NextRequest) {
   const slug = slugify(body.title) + "-" + Date.now().toString(36);
 
   try {
+    // An edit can drop a tag, and that topic page has to lose the post too.
+    const before = await prisma.post.findUnique({
+      where: { videoId: body.videoId },
+      select: { tags: true },
+    });
+
     const post = await prisma.post.upsert({
       where: { videoId: body.videoId },
       create: {
@@ -113,8 +121,19 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    revalidatePath("/");
-    revalidatePath(`/posts/${post.slug}`);
+    // The post is saved by now, so a failure here must not report otherwise.
+    const { previous, next } = await getAdjacentPosts(post.publishedAt).catch((err) => {
+      console.error("Could not read the neighbouring posts:", err);
+      return { previous: null, next: null };
+    });
+    const { cacheTags, paths } = affectedByPublish({
+      slug: post.slug,
+      tags: [...post.tags, ...(before?.tags ?? [])],
+      neighbours: [previous, next].flatMap((p) => (p ? [p.slug] : [])),
+    });
+    for (const tag of cacheTags) revalidateTag(tag, "max");
+    const { origin } = request.nextUrl;
+    after(() => warmPaths(origin, paths));
 
     // Ping IndexNow for instant Bing/Yandex indexing (fire-and-forget)
     const indexNowKey = process.env.INDEXNOW_KEY;

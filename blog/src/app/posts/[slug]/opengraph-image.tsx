@@ -5,6 +5,14 @@ import { hardLine } from "@/lib/hard-line";
 import { getTape } from "@/lib/tape";
 import { OgCard, ogFonts, OG_SIZE } from "@/lib/og-card";
 import { SITE_NAME } from "@/lib/site";
+import { postTag, tagPage } from "@/lib/page-cache";
+
+// Without generateStaticParams this image is drawn, and the database read, on
+// every request. The empty list means: draw on the first request, then cache.
+export const revalidate = 604800;
+export function generateStaticParams() {
+  return [];
+}
 
 export const alt = `${SITE_NAME}: Trading insights`;
 export const size = OG_SIZE;
@@ -16,6 +24,7 @@ export default async function OgImage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  await tagPage(postTag(slug));
   const post = await getPostBySlug(slug);
 
   const line = post ? (hardLine(post.sections) ?? plainDashes(post.title)) : SITE_NAME;

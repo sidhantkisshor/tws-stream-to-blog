@@ -21,11 +21,15 @@ import { TapePlate } from "@/components/TapePlate";
 import { formatDate, plainDashes, tagLabel } from "@/lib/display";
 import { hardLine } from "@/lib/hard-line";
 import { getTape } from "@/lib/tape";
+import { postTag, tagPage } from "@/lib/page-cache";
 import { SITE_URL, SITE_NAME } from "@/lib/site";
 import { TWS_FOUNDER, TWS_ORGANIZATION, TWS_TWITTER_SITE } from "@/lib/family";
 import type { Metadata } from "next";
 
-export const revalidate = 60;
+// A publish refreshes this at once (see lib/page-cache.ts). The time limit is
+// only a safety net. It is a week, not a day, because there are well over a
+// hundred article and topic pages and each expiry can wake the database.
+export const revalidate = 604800;
 
 // Every other post is served on-demand via ISR (see dynamicParams below) and
 // then cached for `revalidate` seconds, so this only has to warm the pages
@@ -54,16 +58,14 @@ interface FaqItem {
 // this build - is rendered on the first request and then cached for
 // `revalidate` seconds, exactly like the prerendered pages.
 export async function generateStaticParams() {
-  try {
-    const posts = await prisma.post.findMany({
-      orderBy: { publishedAt: "desc" },
-      take: BUILD_TIME_PRERENDER_COUNT,
-      select: { slug: true },
-    });
-    return posts.map((p) => ({ slug: p.slug }));
-  } catch {
-    return [];
-  }
+  // No catch: if the database refuses, the build must fail so the previous
+  // deployment, with all its pages, stays live.
+  const posts = await prisma.post.findMany({
+    orderBy: { publishedAt: "desc" },
+    take: BUILD_TIME_PRERENDER_COUNT,
+    select: { slug: true },
+  });
+  return posts.map((p) => ({ slug: p.slug }));
 }
 
 // Explicit (matches the Next.js default, but this behavior is load-bearing
@@ -111,6 +113,7 @@ export default async function PostPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  await tagPage(postTag(slug));
   const post = await getPostBySlug(slug);
   if (!post) notFound();
 

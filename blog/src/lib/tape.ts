@@ -5,6 +5,8 @@
  * illustrative, and a post without a chart simply has no tape.
  */
 
+import { retryPageSoon } from "./page-cache";
+
 export interface TapeCandle {
   time: number;
   open: number;
@@ -147,11 +149,16 @@ export async function getTape(sections: unknown): Promise<Tape | null> {
       next: { revalidate: 60 * 60 * 24 * 30 },
       signal: AbortSignal.timeout(2500),
     });
-    if (!res.ok) return null;
+    if (!res.ok) {
+      if (res.status >= 500) await retryPageSoon();
+      return null;
+    }
     if (Number(res.headers.get("content-length") ?? 0) > MAX_BYTES) return null;
     const html = await res.text();
     return html.length > MAX_BYTES ? null : parseTape(html);
   } catch {
+    // Pages live for days, so a slow chart must not stay missing that long.
+    await retryPageSoon().catch(() => {});
     return null;
   }
 }
