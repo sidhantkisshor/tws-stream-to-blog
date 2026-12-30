@@ -11,7 +11,8 @@ import { ReadingProgress } from "@/components/ReadingProgress";
 import { KeyTakeaways } from "@/components/KeyTakeaways";
 import { TableOfContents } from "@/components/TableOfContents";
 import { ShareButtons } from "@/components/ShareButtons";
-import { ProgramCTA } from "@/components/ProgramCTA";
+import { PostCourseCta } from "@/components/PostCourseCta";
+import { resolvePostCourseCta } from "@/lib/course-cta";
 import { RelatedPosts } from "@/components/RelatedPosts";
 import { SessionNav } from "@/components/SessionNav";
 import { NewsletterCTA } from "@/components/NewsletterCTA";
@@ -323,7 +324,7 @@ export default async function PostPage({
                   </section>
                   {i === midpoint && sections.length >= 3 && (
                     <div className="mt-12">
-                      <ProgramCTA variant="inline" />
+                      <PostCourseCta cta={resolvePostCourseCta(post)} />
                     </div>
                   )}
                 </div>

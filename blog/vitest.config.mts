@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
 /**
@@ -12,4 +13,6 @@ export default defineConfig({
     environment: "node",
     include: ["src/**/*.test.ts"],
   },
+  // Same "@/" as tsconfig.json, so a test can load a route or a module that uses it.
+  resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
 });

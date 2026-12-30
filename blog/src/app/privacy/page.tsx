@@ -44,7 +44,7 @@ export default function PrivacyPage() {
             <span className="font-instrument text-burnt-amber">Policy</span>
           </h1>
           <p className="mt-3 text-sm text-mute">
-            Last updated: September 27, 2026
+            Last updated: December 30, 2026
           </p>
         </div>
 
@@ -148,8 +148,9 @@ export default function PrivacyPage() {
                 <strong className="text-body">
                   Email alerts
                 </strong>:{" "}
-                Your email address is used solely to notify you when a new
-                blog post is published.
+                Your email address is used to notify you when a new blog post
+                is published. It is also added to the customer list of{" "}
+                {LEGAL_ENTITY}, which runs this blog and the courses.
               </span>
             </li>
             <li className="flex items-start gap-3">
@@ -164,8 +165,8 @@ export default function PrivacyPage() {
             </li>
           </ul>
           <p className="mt-4 leading-[1.75] text-body">
-            We do not use your data for marketing, share it with third parties,
-            or sell it.
+            We do not sell your data or share it with anyone outside{" "}
+            {LEGAL_ENTITY}, except the service providers listed below.
           </p>
         </section>
 

@@ -145,7 +145,7 @@ export default async function HomePage() {
                 </aside>
               </div>
               <section className="mt-12 border-t border-rule pt-12">
-                <ProgramCTA variant="banner" />
+                <ProgramCTA />
               </section>
             </div>
           </>

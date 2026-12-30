@@ -1,4 +1,5 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
+import { syncSubscriberToCrm } from "@/lib/crm-sync";
 import { prisma } from "@/lib/prisma";
 
 const rateLimitMap = new Map<string, number[]>();
@@ -62,6 +63,7 @@ export async function POST(request: NextRequest) {
     }
 
     await prisma.emailSubscriber.create({ data: { email, tag } });
+    after(() => syncSubscriberToCrm(email));
     return NextResponse.json({ ok: true }, { status: 201 });
   } catch {
     return NextResponse.json({ error: "Something went wrong. Please try again." }, { status: 500 });
