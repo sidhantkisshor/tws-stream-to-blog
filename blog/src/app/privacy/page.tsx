@@ -25,7 +25,7 @@ export default function PrivacyPage() {
     // @type and name are restated because most consumers parse each
     // ld+json block on its own and would otherwise see a nameless stub.
     publisher: { "@id": TWS_ORGANIZATION.id, "@type": "Organization", name: TWS_ORGANIZATION.name },
-    dateModified: "2026-09-27",
+    dateModified: "2027-01-01",
     inLanguage: "en",
   };
 
@@ -44,7 +44,7 @@ export default function PrivacyPage() {
             <span className="font-instrument text-burnt-amber">Policy</span>
           </h1>
           <p className="mt-3 text-sm text-mute">
-            Last updated: December 30, 2026
+            Last updated: January 1, 2027
           </p>
         </div>
 
@@ -87,7 +87,15 @@ export default function PrivacyPage() {
                   <strong className="text-body">Phone number</strong>:{" "}
                   If you opt in to receive WhatsApp notifications about new
                   blog posts, we collect your phone number through our
-                  subscription form. This is the only personal data we request.
+                  subscription form.
+                </span>
+              </li>
+              <li className="flex items-start gap-3">
+                <span className="mt-1.5 block h-1.5 w-1.5 shrink-0 rounded-full bg-wealth-teal/60" />
+                <span>
+                  <strong className="text-body">Email address</strong>:{" "}
+                  If you sign up for email alerts about new blog posts, we
+                  collect your email address through our newsletter form.
                 </span>
               </li>
               <li className="flex items-start gap-3">
@@ -118,10 +126,7 @@ export default function PrivacyPage() {
               </li>
             </ul>
             <p>
-              If you opt in to receive email alerts about new blog posts, we
-              collect your email address through our newsletter subscription
-              form. We do not offer user accounts and do not have a comments
-              system.
+              We do not offer user accounts and do not have a comments system.
             </p>
           </div>
         </section>

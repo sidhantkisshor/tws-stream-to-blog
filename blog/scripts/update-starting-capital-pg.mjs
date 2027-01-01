@@ -5,11 +5,13 @@
 //   node scripts/update-starting-capital-pg.mjs            shows the changes, writes nothing
 //   node scripts/update-starting-capital-pg.mjs --apply    writes them, all three posts or none
 //
+// The old texts are Markdown, so they carry the ** of the bold amounts.
 // Every old text must be found exactly once. If one is not, nothing is written
 // and the script prints the lines that still name a dollar amount. Safe to run
 // twice: a post that already has the new text is skipped.
 //
-// The new amount is our own advice, so it is never put in Fahad's mouth.
+// The new amount is our own advice, so it is never put in Fahad's mouth. What
+// stays under his name is only what the published post already says he said.
 // Posts are cached (ISR): redeploy the blog afterwards to show the new text.
 
 import { pathToFileURL } from "node:url";
@@ -28,11 +30,11 @@ export const EDITS = {
   "bitcoin-support-levels-and-targets-71-849-to-67-000-mwckm7xz": [
     [
       "Fahad suggests starting with about $100 for the first three to four months, then stepping up from $100 to $500, $500 to $1,000, and $1,000 to $1,500 over four to five months.",
-      "We suggest $600 (₹50,000) to start. Fahad suggests keeping the amount fixed for the first three to four months, then stepping up in stages over four to five months.",
+      "We suggest $600 (₹50,000) to start. Fahad suggests a small starting amount for the first three to four months, then stepping up in stages over four to five months.",
     ],
-    ["About $100 for the first three to four months", "One fixed amount for the first three to four months"],
+    ["About **$100** for the first three to four months", "A small starting amount for the first three to four months"],
     [
-      "Then $100 to $500, then $500 to $1,000, then $1,000 to $1,500 over four to five months",
+      "Then **$100 to $500**, then **$500 to $1,000**, then **$1,000 to $1,500** over four to five months",
       "Then step up in stages over four to five months",
     ],
   ],
@@ -75,7 +77,7 @@ export function editPost(post, edits) {
   }
   const amounts = [];
   mapStrings(next, (s) => {
-    amounts.push(...s.split("\n").filter((line) => /\$(100|200|500)\b/.test(line)));
+    amounts.push(...s.split("\n").filter((line) => /\$(100|200|500)\b(?!,\d)/.test(line)));
     return s;
   });
   return { next, changed, problems, amounts };
